@@ -1,5 +1,7 @@
 use folha_salaria_2_pbd;
 
+-- consultando o salário final de cada funcionário a cada mês
+
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha 
 from funcionario
 inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario 
@@ -35,3 +37,17 @@ from funcionario
 inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario 
 where id_folha = 6
 order by nome asc;
+
+-- valor semestral dos salarios
+
+select sum(remuneracao_liquida) from folha_salarial;
+
+-- valor trimestral (outubro - dezembro)
+
+select sum(remuneracao_liquida) from folha_salarial
+WHERE id BETWEEN 1 AND 3;
+
+-- valor trimestral (julho - setembro)
+
+select sum(remuneracao_liquida) from folha_salarial
+WHERE id BETWEEN 4 AND 6;
