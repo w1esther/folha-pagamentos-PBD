@@ -84,6 +84,15 @@ create table ATRASOS(
 	constraint fk_CPF_funcionario_atrasos foreign key (CPF_funcionario) references FUNCIONARIO(CPF)
 );
 
+create table FOLHA_SALARIAL(
+	id int not null primary key,
+	data_folha date,
+	empresa_CNPJ char(14) unique key,
+	remuneracao_liquida decimal(10, 2),
+	remuneracao_bruta decimal(10, 2),
+	constraint fk_CNPJ_empresa_folha foreign key (empresa_CNPJ) references EMPRESA(CNPJ)
+);
+
 create table CALCULO_REMUNERACAO(
 	salario_base int,
 	id_folha int unique key,
@@ -95,15 +104,6 @@ create table CALCULO_REMUNERACAO(
 	decime_terceiro boolean,
 	constraint fk_CPF_funcionario_calculo foreign key (CPF_funcionario) references FUNCIONARIO(CPF),
 	constraint fk_id_folha foreign key (id_folha) references FOLHA_SALARIAL(id)
-);
-
-create table FOLHA_SALARIAL(
-	id int not null primary key,
-	data_folha date,
-	empresa_CNPJ char(14) unique key,
-	remuneracao_liquida decimal(10, 2),
-	remuneracao_bruta decimal(10, 2),
-	constraint fk_CNPJ_empresa_folha foreign key (empresa_CNPJ) references EMPRESA(CNPJ)
 );
 
 ALTER TABLE CALCULO_REMUNERACAO
