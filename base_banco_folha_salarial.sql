@@ -97,7 +97,7 @@ create table CALCULO_REMUNERACAO(
 	salario_base int,
 	id_folha int unique key,
 	data_calculo DATE,
-	CPF_funcionario char(11) unique key,
+	CPF_funcionario char(11),
 	id_calculo int primary key,
 	descontos_impostos int,
 	contribuicao int,
@@ -130,4 +130,3 @@ ALTER TABLE FOLHA_SALARIAL
 ADD CONSTRAINT fk_CNPJ_empresa_folha
 FOREIGN KEY (empresa_CNPJ)
 REFERENCES EMPRESA(CNPJ);
-
