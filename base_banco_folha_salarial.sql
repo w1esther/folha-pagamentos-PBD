@@ -1,4 +1,4 @@
-create dabatabase folha_salaria_2_pbd;
+create database folha_salaria_2_pbd;
 
 use folha_salaria_2_pbd;
 
