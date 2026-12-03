@@ -51,3 +51,10 @@ WHERE id BETWEEN 1 AND 3;
 
 select sum(remuneracao_liquida) from folha_salarial
 WHERE id BETWEEN 4 AND 6;
+
+-- A qual cargo e setor pertence cada funcionário?
+
+select cargo.Nome, setor.Nome, funcionario.nome
+from funcionario
+inner join cargo on funcionario.id_cargo = cargo.ID 
+inner join setor on funcionario.id_setor = setor.ID; 
