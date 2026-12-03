@@ -58,7 +58,7 @@ create table HORAS_EXTRAS(
 	id INT not null primary key,
 	data_registro date,
 	qntd_faltas_n_justificada int,
-	CPF_funcionario char(11) unique key,
+	CPF_funcionario char(11),
 	constraint fk_CPF_funcionario foreign key (CPF_funcionario) references FUNCIONARIO(CPF)
 );
 
@@ -68,7 +68,7 @@ change qntd_faltas_n_justificada num_horas float;
 create table FALTAS(
 	id int not null primary key, 
 	data_registro date,
-	CPF_funcionario char(11) unique key,
+	CPF_funcionario char(11),
 	numero_horas decimal(10, 2),
 	constraint fk_CPF_funcionario_faltas foreign key (CPF_funcionario) references FUNCIONARIO(CPF)
 );
@@ -79,7 +79,7 @@ change numero_horas qntd_faltas_n_justificadas int;
 create table ATRASOS(
 	id int not null primary key, 
 	data_registro date,
-	CPF_funcionario char(11) unique key,
+	CPF_funcionario char(11),
 	numero_horas decimal(10, 2),
 	constraint fk_CPF_funcionario_atrasos foreign key (CPF_funcionario) references FUNCIONARIO(CPF)
 );
@@ -95,9 +95,9 @@ create table FOLHA_SALARIAL(
 
 create table CALCULO_REMUNERACAO(
 	salario_base int,
-	id_folha int unique key,
+	id_folha int,
 	data_calculo DATE,
-	CPF_funcionario char(11) unique key,
+	CPF_funcionario char(11),
 	id_calculo int primary key,
 	descontos_impostos int,
 	contribuicao int,
@@ -105,28 +105,6 @@ create table CALCULO_REMUNERACAO(
 	constraint fk_CPF_funcionario_calculo foreign key (CPF_funcionario) references FUNCIONARIO(CPF),
 	constraint fk_id_folha foreign key (id_folha) references FOLHA_SALARIAL(id)
 );
-
-ALTER TABLE CALCULO_REMUNERACAO
-DROP FOREIGN KEY fk_id_folha;
-
-ALTER TABLE CALCULO_REMUNERACAO
-DROP INDEX id_folha;
-
-ALTER TABLE CALCULO_REMUNERACAO
-ADD CONSTRAINT fk_id_folha;
-
-ALTER TABLE CALCULO_REMUNERACAO
-DROP FOREIGN KEY fk_CPF_funcionario_calculo;
-
-ALTER TABLE CALCULO_REMUNERACAO
-DROP INDEX CPF_funcionario;
-
-ALTER TABLE CALCULO_REMUNERACAO
-ADD CONSTRAINT fk_CPF_funcionario_calculo
-FOREIGN KEY (CPF_funcionario)
-REFERENCES FUNCIONARIO(CPF);
-FOREIGN KEY (id_folha)
-REFERENCES FOLHA_SALARIAL(id);
 
 alter table calculo_remuneracao
 add salario_final decimal(10, 2);
