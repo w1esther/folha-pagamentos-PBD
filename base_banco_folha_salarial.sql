@@ -95,7 +95,7 @@ create table FOLHA_SALARIAL(
 
 create table CALCULO_REMUNERACAO(
 	salario_base int,
-	id_folha int unique key,
+	id_folha int,
 	data_calculo DATE,
 	CPF_funcionario char(11),
 	id_calculo int primary key,
@@ -105,17 +105,6 @@ create table CALCULO_REMUNERACAO(
 	constraint fk_CPF_funcionario_calculo foreign key (CPF_funcionario) references FUNCIONARIO(CPF),
 	constraint fk_id_folha foreign key (id_folha) references FOLHA_SALARIAL(id)
 );
-
-ALTER TABLE CALCULO_REMUNERACAO
-DROP FOREIGN KEY fk_id_folha;
-
-ALTER TABLE CALCULO_REMUNERACAO
-DROP INDEX id_folha;
-
-ALTER TABLE CALCULO_REMUNERACAO
-add constraint fk_id_folha
-FOREIGN key (id_folha)
-references FOLHA_SALARIAL(id);
 
 alter table calculo_remuneracao
 add salario_final decimal(10, 2);
