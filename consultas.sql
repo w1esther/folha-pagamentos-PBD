@@ -1,6 +1,6 @@
 use folha_salaria_2_pbd;
 
--- consultando o salário final de cada funcionário a cada mês
+-- Qual o salario final de cada funcionario em cada mês?
 
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha 
 from funcionario
@@ -38,18 +38,18 @@ inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_func
 where id_folha = 6
 order by nome asc;
 
--- valor semestral dos salarios
+-- Qual o valor desembolsado pela empresa para pagar os salarios no semestre de julho a dezembro de 2026?
 
 select sum(remuneracao_liquida) from folha_salarial;
 
--- valor trimestral (outubro - dezembro)
+-- -- qual foi o valor trimestral desembolsado pela empresa para pagar os salarios de outubro a dezembro?
 
 -- ORGANIZAR DATAS!!!
 
 select sum(remuneracao_liquida) from folha_salarial
 WHERE id BETWEEN 1 AND 3;
 
--- valor trimestral (julho - setembro)
+-- qual foi o valor trimestral desembolsado pela empresa para pagar os salarios de julho a setembro?
 
 select sum(remuneracao_liquida) from folha_salarial
 WHERE id BETWEEN 4 AND 6;
@@ -59,4 +59,17 @@ WHERE id BETWEEN 4 AND 6;
 select cargo.Nome as cargo, setor.Nome as setor, funcionario.nome as funcionario
 from funcionario
 inner join cargo on funcionario.id_cargo = cargo.ID 
-inner join setor on funcionario.id_setor = setor.ID; 
+inner join setor on funcionario.id_setor = setor.ID;
+
+-- Qual foi o menor e maior salario de cada mês?
+
+select min(salario_final) as menor_salario, max(salario_final) as maior_salario, data_calculo as data  
+from calculo_remuneracao
+WHERE id_folha  BETWEEN 1 AND 6
+group by data_calculo;
+
+-- Qual foi a média salarial em cada mês?
+
+select avg(salario_final) as media_salarial, data_calculo as data
+from calculo_remuneracao
+group by data_calculo;
