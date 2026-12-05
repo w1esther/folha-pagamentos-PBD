@@ -73,3 +73,10 @@ group by data_calculo;
 select avg(salario_final) as media_salarial, data_calculo as data
 from calculo_remuneracao
 group by data_calculo;
+
+-- Quais são os setores e cargos associados a eles da empresa?
+
+select cargo.nome as cargo, setor.nome as setor
+from cargo_setor
+inner join cargo on cargo_setor.id_cargo = cargo.ID 
+inner join setor on cargo_setor.id_setor = setor.ID;
