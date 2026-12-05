@@ -86,3 +86,17 @@ inner join setor on cargo_setor.id_setor = setor.ID;
 select count(1) as qntd_funcionarios_ativos
 from funcionario
 where situacao_atividade is not false;
+
+-- quantas faltas tem cada funcionario?
+
+select funcionario.nome as funcionario, faltas.qntd_faltas_n_justificadas as faltas, faltas.data_registro as data
+from faltas
+right join funcionario on faltas.CPF_funcionario = funcionario.CPF
+order by data_registro desc;
+
+-- quantas horas de atraso acumuladas tem cada funcionario?
+
+select funcionario.nome as funcionario, atrasos.numero_horas as numero_horas_acumuladas, atrasos.data_registro as data
+from atrasos
+right join funcionario on atrasos.CPF_funcionario = funcionario.CPF
+order by data_registro desc;
