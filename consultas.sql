@@ -80,3 +80,9 @@ select cargo.nome as cargo, setor.nome as setor
 from cargo_setor
 inner join cargo on cargo_setor.id_cargo = cargo.ID 
 inner join setor on cargo_setor.id_setor = setor.ID;
+
+-- quantos funcionarios ativos a empressa tem atualmente?
+
+select count(1) as qntd_funcionarios_ativos
+from funcionario
+where situacao_atividade is not false;
