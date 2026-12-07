@@ -106,3 +106,9 @@ order by data_registro desc;
 select nome, CPF, data_admissao
 from funcionario
 order by data_admissao asc;
+
+-- quais os contatos de cada funcionário?
+
+select nome, celular_pessoal as celular, email
+from funcionario
+order by nome asc;
