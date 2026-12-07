@@ -100,3 +100,9 @@ select funcionario.nome as funcionario, atrasos.numero_horas as numero_horas_acu
 from atrasos
 right join funcionario on atrasos.CPF_funcionario = funcionario.CPF
 order by data_registro desc;
+
+-- quando cada funcionário entrou na empresa?
+
+select nome, CPF, data_admissao
+from funcionario
+order by data_admissao asc;
