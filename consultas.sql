@@ -1,23 +1,23 @@
-use folha_salaria_2_pbd;
+se folha_salaria_2_pbd;
 
 -- Qual o salario final de cada funcionario em cada mês?
 
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha, calculo_remuneracao.data_calculo as data
 from funcionario
 inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario 
-where id_folha = 1
+where data_calculo = '2026-10-31'
 order by nome asc;
 
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha, calculo_remuneracao.data_calculo as data
 from funcionario
 inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario 
-where id_folha = 2
+where data_calculo = '2026-11-30'
 order by nome asc;
 
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha, calculo_remuneracao.data_calculo as data
 from funcionario
 inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario 
-where id_folha = 3
+where data_calculo = '2026-09-30'
 order by nome asc;
 
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha, calculo_remuneracao.data_calculo as data
@@ -29,50 +29,55 @@ order by nome asc;
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha, calculo_remuneracao.data_calculo as data
 from funcionario
 inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario 
-where id_folha = 5
+where data_calculo = '2026-08-31'
 order by nome asc;
 
 select funcionario.nome, calculo_remuneracao.salario_final, calculo_remuneracao.id_folha, calculo_remuneracao.data_calculo as data
 from funcionario
 inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario 
-where id_folha = 6
+where data_calculo = '2026-07-31'
 order by nome asc;
 
--- Qual o valor desembolsado pela empresa para pagar os salarios no semestre de julho a dezembro de 2026?
+-- para saber de outros meses basta mudar a data no where para a data desejada
+
+-- Qual o valor desembolsado pela empresa para pagar os salários ao longo de todo o tempo?
 
 select sum(remuneracao_liquida) from folha_salarial;
 
 -- -- qual foi o valor trimestral desembolsado pela empresa para pagar os salarios de outubro a dezembro?
 
--- ORGANIZAR DATAS!!!
-
 select sum(remuneracao_liquida) from folha_salarial
-WHERE id BETWEEN 1 AND 3;
+WHERE data_folha BETWEEN '2026-10-31' AND '2026-12-31';
 
 -- qual foi o valor trimestral desembolsado pela empresa para pagar os salarios de julho a setembro?
 
 select sum(remuneracao_liquida) from folha_salarial
-WHERE id BETWEEN 4 AND 6;
+WHERE data_folha BETWEEN '2026-07-31' AND '2026-09-30';
+
+-- para saber de outros intervalos de datas basta mudar o where para os valores de datas desejados
 
 -- A qual cargo e setor pertence cada funcionário?
 
 select cargo.Nome as cargo, setor.Nome as setor, funcionario.nome as funcionario
 from funcionario
 inner join cargo on funcionario.id_cargo = cargo.ID 
-inner join setor on funcionario.id_setor = setor.ID;
+inner join setor on funcionario.id_setor = setor.ID
+order by funcionario.nome asc;
 
 -- Qual foi o menor e maior salario de cada mês?
 
 select min(salario_final) as menor_salario, max(salario_final) as maior_salario, data_calculo as data  
 from calculo_remuneracao
-WHERE id_folha  BETWEEN 1 AND 6
-group by data_calculo;
+WHERE data_calculo BETWEEN '2026-07-31' AND '2026-12-31'
+group by data_calculo
+order by data_calculo asc;
 
 -- Qual foi a média salarial em cada mês?
 
 select avg(salario_final) as media_salarial, data_calculo as data
 from calculo_remuneracao
-group by data_calculo;
+group by data_calculo
+order by data_calculo asc;
 
 -- Quais são os setores e cargos associados a eles da empresa?
 
@@ -85,7 +90,7 @@ inner join setor on cargo_setor.id_setor = setor.ID;
 
 select count(1) as qntd_funcionarios_ativos
 from funcionario
-where situacao_atividade is not false;
+where situacao_atividade is true;
 
 -- quantas faltas tem cada funcionario?
 
@@ -113,11 +118,9 @@ select nome, celular_pessoal as celular, email
 from funcionario
 order by nome asc;
 
--- ATUALIZAÇÕES À PARTIR DAQUI
-
 -- qual o salario base de cada funcionario?
 
-select funcionario.nome as funcionario, cargo.salario_base as salario
+select funcionario.nome as funcionario, cargo.salario_base as salario_base
 from funcionario
 inner join cargo on funcionario.id_cargo = cargo.ID
 order by funcionario.nome asc;
@@ -128,941 +131,29 @@ select nome as funcionario, estado, cidade, bairro, rua, numero
 from funcionario
 order by nome asc;
 
--- quanto cada funcionário ganhou ao total de seis meses (julho a dezembro)?
+-- quanto cada funcionário ganhou ao longo do tempo (julho a dezembro)?
 
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
+select funcionario.nome as nome, calculo_remuneracao.salario_final as salario, calculo_remuneracao.data_calculo as data
 from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000001';
+inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario
+where CPF_funcionario = '90000000001'
+order by data_calculo asc;
+-- para saber essa informação de um funcionário específico basta mudar o CPF do funcionário no where para o CPF desejado
 
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
+-- quanto cada funcionário ganhou ao total?
+
+select funcionario.nome as funcionario, sum(calculo_remuneracao.salario_final) as salario_total
 from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000002';
+inner join calculo_remuneracao on funcionario.CPF = calculo_remuneracao.CPF_funcionario
+group by funcionario.nome
+order by funcionario.nome asc;
 
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000003';
+-- quantos cargos existem na empresa?
 
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000004';
+select count(1)
+from cargo;
 
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000005';
+-- quantos setores existem na empresa?
 
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000006';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000007';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000008';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000009';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000010';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000011';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000012';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000013';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000014';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000015';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000016';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000017';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000018';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where CPF_funcionario = '90000000019';
-
-select sum(salario_final) as soma_salarial, funcionario.nome as funcionario
-from calculo_remuneracao
-inner join funcionario on calculo_remuneracao.CPF_funcionario = funcionario.CPF
-where c1.CPF_funcionario = '90000000020';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000021';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000022';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000023';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000024';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000025';
-
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000026';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000027';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000028';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000029';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000030';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000031';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000032';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000033';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000034';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000035';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000036';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000037';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000038';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000039';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000040';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000041';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000042';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000043';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000044';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000045';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000046';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000047';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000048';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000049';
-
-select funcionario.nome as funcionario, c1.salario_final as folha_1,
-c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
-c5.salario_final as folha_5, c6.salario_final as folha_6, (
-        c1.salario_final +
-        c2.salario_final +
-        c3.salario_final +
-        c4.salario_final +
-        c5.salario_final +
-        c6.salario_final
-    ) AS soma_final
-from funcionario
-inner join calculo_remuneracao as c1 on funcionario.CPF = c1.CPF_funcionario and c1.id_folha = 1
-inner join calculo_remuneracao as c2 on funcionario.CPF = c2.CPF_funcionario and c2.id_folha = 2
-inner join calculo_remuneracao as c3 on funcionario.CPF = c3.CPF_funcionario and c3.id_folha = 3
-inner join calculo_remuneracao as c4 on funcionario.CPF = c4.CPF_funcionario and c4.id_folha = 4
-inner join calculo_remuneracao as c5 on funcionario.CPF = c5.CPF_funcionario and c5.id_folha = 5
-inner join calculo_remuneracao as c6 on funcionario.CPF = c6.CPF_funcionario and c6.id_folha = 6
-where c1.CPF_funcionario = '90000000050';
+select count(1)
+from setor;
