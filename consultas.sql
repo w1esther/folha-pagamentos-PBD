@@ -1,4 +1,4 @@
-se folha_salaria_2_pbd;
+use folha_salaria_2_pbd;
 
 -- Qual o salario final de cada funcionario em cada mês?
 
