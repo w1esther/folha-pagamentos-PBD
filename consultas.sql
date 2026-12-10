@@ -130,6 +130,12 @@ order by nome asc;
 
 -- quanto cada funcionário ganhou ao total de seis meses (julho a dezembro)?
 
+select f.nome as funcionario, c.id_folha as folha, c.salario_final
+from funcionario as f
+inner join calculo_remuneracao as c on f.CPF = c.CPF_funcionario
+where f.CPF = '9000000001'
+order by c.id_folha;
+
 select funcionario.nome as funcionario, c1.salario_final as folha_1,
 c2.salario_final as folha_2, c3.salario_final as folha_3, c4.salario_final as folha_4,
 c5.salario_final as folha_5, c6.salario_final as folha_6, (
